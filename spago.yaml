@@ -1,0 +1,107 @@
+package:
+  name: node-child-process
+  dependencies:
+    - aff
+    - arrays
+    - datetime
+    - effect
+    - either
+    - exceptions
+    - foreign
+    - foreign-object
+    - functions
+    - maybe
+    - node-buffer
+    - node-event-emitter
+    - node-fs
+    - node-os
+    - node-streams
+    - nullable
+    - parallel
+    - partial
+    - posix-types
+    - prelude
+    - refs
+    - safe-coerce
+    - strings
+    - unsafe-coerce
+
+  test:
+    main: Test.Main
+    dependencies:
+      - aff
+      - console
+      - effect
+      - either
+      - exceptions
+      - maybe
+      - node-buffer
+      - node-event-emitter
+      - node-streams
+      - posix-types
+      - prelude
+      - unsafe-coerce
+workspace:
+  packageSet:
+    registry: 77.10.1
+  extraPackages:
+    aff:
+      git: "https://github.com/0x000000000000000000001/pypurs-aff.git"
+      ref: "main"
+    arrays:
+      git: "https://github.com/0x000000000000000000001/pypurs-arrays.git"
+      ref: "main"
+    console:
+      git: "https://github.com/0x000000000000000000001/pypurs-console.git"
+      ref: "main"
+    datetime:
+      git: "https://github.com/0x000000000000000000001/pypurs-datetime.git"
+      ref: "main"
+    effect:
+      git: "https://github.com/0x000000000000000000001/pypurs-effect.git"
+      ref: "main"
+    exceptions:
+      git: "https://github.com/0x000000000000000000001/pypurs-exceptions.git"
+      ref: "main"
+    foreign:
+      git: "https://github.com/0x000000000000000000001/pypurs-foreign.git"
+      ref: "main"
+    foreign-object:
+      git: "https://github.com/0x000000000000000000001/pypurs-foreign-object.git"
+      ref: "main"
+    functions:
+      git: "https://github.com/0x000000000000000000001/pypurs-functions.git"
+      ref: "main"
+    node-buffer:
+      git: "https://github.com/0x000000000000000000001/pypurs-node-buffer.git"
+      ref: "main"
+    node-event-emitter:
+      git: "https://github.com/0x000000000000000000001/pypurs-node-event-emitter.git"
+      ref: "main"
+    node-fs:
+      git: "https://github.com/0x000000000000000000001/pypurs-node-fs.git"
+      ref: "main"
+    node-os:
+      git: "https://github.com/0x000000000000000000001/pypurs-node-os.git"
+      ref: "main"
+    node-streams:
+      git: "https://github.com/0x000000000000000000001/pypurs-node-streams.git"
+      ref: "main"
+    nullable:
+      git: "https://github.com/0x000000000000000000001/pypurs-nullable.git"
+      ref: "main"
+    partial:
+      git: "https://github.com/0x000000000000000000001/pypurs-partial.git"
+      ref: "main"
+    prelude:
+      git: "https://github.com/0x000000000000000000001/pypurs-prelude.git"
+      ref: "main"
+    refs:
+      git: "https://github.com/0x000000000000000000001/pypurs-refs.git"
+      ref: "main"
+    strings:
+      git: "https://github.com/0x000000000000000000001/pypurs-strings.git"
+      ref: "main"
+    unsafe-coerce:
+      git: "https://github.com/0x000000000000000000001/pypurs-unsafe-coerce.git"
+      ref: "main"

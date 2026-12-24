@@ -1,0 +1,2 @@
+# pypurs: raw
+undefined = None

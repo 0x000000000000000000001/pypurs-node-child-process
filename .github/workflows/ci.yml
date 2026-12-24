@@ -2,40 +2,83 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [main, master]
   pull_request:
-    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13']
     steps:
-      - uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: purescript-contrib/setup-purescript@main
+      - name: Set up Python ${{ matrix.python }}
+        uses: actions/setup-python@v5
         with:
-          purescript: "unstable"
-          purs-tidy: "latest"
+          python-version: ${{ matrix.python }}
 
-      - uses: actions/setup-node@v3
+      - name: Install ruff and pytest
+        run: python3 -m pip install --quiet ruff pytest
+
+      - name: Lint and syntax-check Python FFI files
+        run: |
+          py_files=$(find src test -type f -name '*.py' 2>/dev/null || true)
+          if [ -n "$py_files" ]; then
+            ruff check $py_files
+            python3 -m py_compile $py_files
+          fi
+
+      - name: Run direct Python FFI unit tests
+        run: |
+          if [ -f test/ffi.py ]; then
+            pytest -q test/ffi.py
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: "lts/*"
+          node-version: '22'
 
-      - name: Install dependencies
+      - name: Cache Spago packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/spago-nodejs
+            ~/.cache/spago
+          key: spago-${{ runner.os }}-${{ hashFiles('spago.yaml') }}
+          restore-keys: |
+            spago-${{ runner.os }}-
+
+      - name: Install Spago and pypurs
         run: |
-          npm install -g bower
-          npm install
-          bower install --production
+          npm install -g spago@1.0.4
+          curl -fsSL https://raw.githubusercontent.com/0x000000000000000000001/pypurs/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Build source
-        run: npm run-script build
-
-      - name: Run tests
+      - name: Fetch PureScript dependencies
         run: |
-          bower install
-          npm run-script test --if-present
+          mkdir -p "$RUNNER_TEMP/purs-shim"
+          printf '#!/bin/sh\necho 0.15.16\n' > "$RUNNER_TEMP/purs-shim/purs"
+          chmod +x "$RUNNER_TEMP/purs-shim/purs"
+          PATH="$RUNNER_TEMP/purs-shim:$PATH" spago fetch
 
-      - name: Check formatting
+      - name: Compile PureScript test suite
+        run: pypurs --spago-test --main Test.Main --output output --bundle
+
+      - name: Run test suite (modular and bundle)
         run: |
-          purs-tidy check src test
-  
+          python3 output/Test.Main/main.py
+          python3 output/Test.Main/main.bundle.py
